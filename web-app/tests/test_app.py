@@ -34,7 +34,7 @@ def test_home_page(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"Rock Paper Scissors" in response.data
-    assert b"View history" in response.data
+    assert b"/history" in response.data
 
 
 def test_play_win(client, app, monkeypatch):
