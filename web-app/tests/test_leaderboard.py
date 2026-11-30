@@ -1,18 +1,12 @@
 """Tests for the leaderboard page and ranking logic."""
 
-import mongomock
+import pytest
 
 # CI lints this file alone, so pylint cannot see leaderboard.py; pytest can.
 from leaderboard import (  # pylint: disable=import-error
     TOP_PLAYERS,
     build_leaderboard,
 )
-
-
-def log_in(client, username="leo"):
-    """Put a username in the session, as if that user had already logged in."""
-    with client.session_transaction() as flask_session:
-        flask_session["username"] = username
 
 
 def add_rounds(games, username, wins=0, losses=0, ties=0):
@@ -22,24 +16,35 @@ def add_rounds(games, username, wins=0, losses=0, ties=0):
             games.insert_one({"username": username, "outcome": outcome})
 
 
-def fake_games():
-    """An empty in-memory games collection."""
-    return mongomock.MongoClient().rps.games
+def ranked_names(games):
+    """The usernames on the leaderboard, best first."""
+    return [row["username"] for row in build_leaderboard(games)]
 
 
-def test_build_leaderboard_empty():
+@pytest.fixture(name="games")
+def fixture_games(app):
+    """The app's empty in-memory games collection."""
+    return app.db.games
+
+
+@pytest.fixture(name="leo")
+def fixture_leo(client):
+    """A test client logged in as "leo"."""
+    with client.session_transaction() as flask_session:
+        flask_session["username"] = "leo"
+    return client
+
+
+def test_build_leaderboard_empty(games):
     """No rounds means nobody is on the board."""
-    assert not build_leaderboard(fake_games())
+    assert not build_leaderboard(games)
 
 
-def test_build_leaderboard_totals():
+def test_build_leaderboard_totals(games):
     """Each player's wins, losses, ties, rounds and win rate are added up."""
-    games = fake_games()
     add_rounds(games, "leo", wins=3, losses=1)
 
-    rows = build_leaderboard(games)
-
-    assert rows == [
+    assert build_leaderboard(games) == [
         {
             "username": "leo",
             "wins": 3,
@@ -52,51 +57,39 @@ def test_build_leaderboard_totals():
     ]
 
 
-def test_build_leaderboard_ranks_by_wins():
+def test_build_leaderboard_ranks_by_wins(games):
     """The player with the most wins is first."""
-    games = fake_games()
     add_rounds(games, "carina", wins=1)
     add_rounds(games, "julian", wins=5)
     add_rounds(games, "leo", wins=3)
 
-    rows = build_leaderboard(games)
-
-    assert [row["username"] for row in rows] == ["julian", "leo", "carina"]
-    assert [row["rank"] for row in rows] == [1, 2, 3]
+    assert ranked_names(games) == ["julian", "leo", "carina"]
+    assert [row["rank"] for row in build_leaderboard(games)] == [1, 2, 3]
 
 
-def test_build_leaderboard_breaks_ties_by_win_rate():
+def test_build_leaderboard_breaks_ties_by_win_rate(games):
     """With equal wins, the better win rate ranks higher."""
-    games = fake_games()
     add_rounds(games, "leo", wins=2, losses=2)
     add_rounds(games, "carina", wins=2)
 
-    rows = build_leaderboard(games)
-
-    assert [row["username"] for row in rows] == ["carina", "leo"]
+    assert ranked_names(games) == ["carina", "leo"]
 
 
-def test_build_leaderboard_breaks_ties_by_name():
+def test_build_leaderboard_breaks_ties_by_name(games):
     """Players with identical results are listed in name order."""
-    games = fake_games()
     add_rounds(games, "zoe", wins=1)
     add_rounds(games, "amir", wins=1)
 
-    rows = build_leaderboard(games)
-
-    assert [row["username"] for row in rows] == ["amir", "zoe"]
+    assert ranked_names(games) == ["amir", "zoe"]
 
 
-def test_build_leaderboard_skips_rounds_without_a_player():
+def test_build_leaderboard_skips_rounds_without_a_player(games):
     """Rounds saved before accounts existed are not counted."""
-    games = fake_games()
     games.insert_one({"outcome": "win"})
     add_rounds(games, "leo", ties=1)
 
-    rows = build_leaderboard(games)
-
-    assert [row["username"] for row in rows] == ["leo"]
-    assert rows[0]["win_rate"] == 0
+    assert ranked_names(games) == ["leo"]
+    assert build_leaderboard(games)[0]["win_rate"] == 0
 
 
 def test_leaderboard_needs_login(client):
@@ -107,24 +100,21 @@ def test_leaderboard_needs_login(client):
     assert "/login" in response.headers["Location"]
 
 
-def test_leaderboard_empty(client):
+def test_leaderboard_empty(leo):
     """The page explains what to do when nobody has played yet."""
-    log_in(client)
-
-    response = client.get("/leaderboard")
+    response = leo.get("/leaderboard")
 
     assert response.status_code == 200
     assert b"No rounds played yet" in response.data
     assert b"Play a round to get on the board" in response.data
 
 
-def test_leaderboard_shows_players_and_my_rank(client, app):
+def test_leaderboard_shows_players_and_my_rank(leo, games):
     """The page lists players and highlights the logged-in player's rank."""
-    add_rounds(app.db.games, "julian", wins=4)
-    add_rounds(app.db.games, "leo", wins=1, losses=1)
-    log_in(client, "leo")
+    add_rounds(games, "julian", wins=4)
+    add_rounds(games, "leo", wins=1, losses=1)
 
-    response = client.get("/leaderboard")
+    response = leo.get("/leaderboard")
     page = response.data.decode()
 
     assert response.status_code == 200
@@ -134,15 +124,13 @@ def test_leaderboard_shows_players_and_my_rank(client, app):
     assert 'class="is-me"' in page
 
 
-def test_leaderboard_only_shows_top_players(client, app):
+def test_leaderboard_only_shows_top_players(leo, games):
     """Only the top players are listed, but my own rank is still shown."""
     for number in range(TOP_PLAYERS + 5):
-        add_rounds(app.db.games, f"player{number:02d}", wins=100 - number)
-    add_rounds(app.db.games, "leo", losses=1)
-    log_in(client, "leo")
+        add_rounds(games, f"player{number:02d}", wins=100 - number)
+    add_rounds(games, "leo", losses=1)
 
-    response = client.get("/leaderboard")
-    page = response.data.decode()
+    page = leo.get("/leaderboard").data.decode()
 
     assert page.count('<th scope="row"') == TOP_PLAYERS
     assert f"#{TOP_PLAYERS + 6}" in page
