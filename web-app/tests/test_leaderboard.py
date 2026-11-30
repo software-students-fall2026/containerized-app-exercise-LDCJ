@@ -2,7 +2,11 @@
 
 import mongomock
 
-from leaderboard import TOP_PLAYERS, build_leaderboard
+# CI lints this file alone, so pylint cannot see leaderboard.py; pytest can.
+from leaderboard import (  # pylint: disable=import-error
+    TOP_PLAYERS,
+    build_leaderboard,
+)
 
 
 def log_in(client, username="leo"):
