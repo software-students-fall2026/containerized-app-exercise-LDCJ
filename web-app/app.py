@@ -19,6 +19,8 @@ from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from leaderboard import register_leaderboard
+
 load_dotenv()
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -100,6 +102,7 @@ def create_app():
     )
 
     add_account_routes(app)
+    register_leaderboard(app)
 
     @app.route("/")
     def home():
