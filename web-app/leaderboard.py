@@ -28,31 +28,24 @@ def build_leaderboard(games):
                 "rounds": {"$sum": 1},
             }
         },
+        {
+            "$project": {
+                "_id": 0,
+                "username": "$_id",
+                "wins": 1,
+                "losses": 1,
+                "ties": 1,
+                "rounds": 1,
+                "win_rate": {"$multiply": [{"$divide": ["$wins", "$rounds"]}, 100]},
+            }
+        },
+        {"$sort": {"wins": -1, "win_rate": -1, "rounds": 1, "username": 1}},
     ]
 
-    rows = []
-    for totals in games.aggregate(pipeline):
-        rows.append(
-            {
-                "username": totals["_id"],
-                "wins": totals["wins"],
-                "losses": totals["losses"],
-                "ties": totals["ties"],
-                "rounds": totals["rounds"],
-                "win_rate": round(100 * totals["wins"] / totals["rounds"]),
-            }
-        )
-
-    rows.sort(
-        key=lambda row: (
-            -row["wins"],
-            -row["win_rate"],
-            row["rounds"],
-            row["username"],
-        )
-    )
+    rows = list(games.aggregate(pipeline))
     for rank, row in enumerate(rows, start=1):
         row["rank"] = rank
+        row["win_rate"] = round(row["win_rate"])
     return rows
 
 
