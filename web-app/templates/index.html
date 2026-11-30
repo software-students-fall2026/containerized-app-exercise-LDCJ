@@ -15,6 +15,10 @@
       <a class="history-link" href="{{ url_for('history') }}">
         Leaderboard &amp; Personal History
       </a>
+      <p>
+        Logged in as <strong>{{ username }}</strong>.
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </p>
       <p>Show your hand to the camera, then send the photo to the agent.</p>
 
       <video id="camera" autoplay playsinline muted width="480"></video>
