@@ -1,0 +1,120 @@
+/* Leaderboard page. Colors match style.css (purple #5b4bd8, lavender cards). */
+
+.leaderboard {
+  --lb-accent: #5b4bd8;
+  --lb-accent-dark: #30256f;
+  --lb-tint: #f7f5ff;
+  --lb-border: #e5e0fa;
+  --lb-muted: #686a7d;
+}
+
+/* Your rank card */
+
+.my-rank {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 24px;
+  margin: 28px 0;
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--lb-accent), #8a5cf6);
+  color: #fff;
+  box-shadow: 0 16px 40px rgb(91 75 216 / 25%);
+}
+
+.my-rank p {
+  margin: 0;
+  color: inherit;
+}
+
+.my-rank-label {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.my-rank-number {
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.my-rank-number span {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+.my-rank-stats {
+  font-weight: 600;
+}
+
+.my-rank-empty,
+.leaderboard-empty {
+  margin: 28px 0;
+  padding: 22px 26px;
+  border: 1px dashed var(--lb-border);
+  border-radius: 20px;
+  background: var(--lb-tint);
+  color: var(--lb-accent-dark);
+  font-weight: 650;
+  text-align: center;
+}
+
+/* Rankings table */
+
+.leaderboard-table caption {
+  padding: 0 0 12px;
+  color: var(--lb-muted);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.leaderboard-table td,
+.leaderboard-table tbody th {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table .rank {
+  width: 64px;
+  color: var(--lb-muted);
+  font-weight: 800;
+}
+
+.leaderboard-table .player {
+  background: transparent;
+  color: #20223a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.leaderboard-table .wins {
+  color: var(--lb-accent);
+  font-weight: 800;
+}
+
+/* Win rate shown as a small bar next to the number */
+
+.win-rate {
+  min-width: 150px;
+  white-space: nowrap;
+}
+
+.win-rate-bar {
+  display: inline-block;
+  width: 70px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--lb-accent), var(--lb-accent)) 0 0 / var(--rate) 100%
+      no-repeat,
+    var(--lb-border);
+  vertical-align: middle;
+}
