@@ -12,8 +12,11 @@
   <body>
     <main>
       <h1>Rock Paper Scissors</h1>
+      <a class="history-link" href="{{ url_for('leaderboard') }}">
+        Leaderboard
+      </a>
       <a class="history-link" href="{{ url_for('history') }}">
-        Leaderboard &amp; Personal History
+        Personal History
       </a>
       <p>
         Logged in as <strong>{{ username }}</strong>.

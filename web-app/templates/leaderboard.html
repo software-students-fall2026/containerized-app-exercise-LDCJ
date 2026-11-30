@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leaderboard - Rock Paper Scissors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <main class="leaderboard">
+      <h1>Leaderboard</h1>
+      <p>
+        <a href="{{ url_for('home') }}">Back to the game</a>
+        &middot;
+        <a href="{{ url_for('history') }}">Your history</a>
+      </p>
+
+      {% if my_row %}
+      <section class="my-rank" aria-label="Your ranking">
+        <p class="my-rank-label">Your rank</p>
+        <p class="my-rank-number">
+          #{{ my_row.rank }} <span>of {{ total_players }}</span>
+        </p>
+        <p class="my-rank-stats">
+          {{ my_row.wins }} wins &middot; {{ my_row.losses }} losses &middot;
+          {{ my_row.ties }} ties &middot; {{ my_row.win_rate }}% win rate
+        </p>
+      </section>
+      {% else %}
+      <p class="my-rank-empty">Play a round to get on the board.</p>
+      {% endif %}
+
+      {% if rows %}
+      <ol class="podium" aria-label="Top three players">
+        {% for row in rows[:3] %}
+        <li class="podium-place podium-{{ row.rank }}{% if row.username == username %} is-me{% endif %}">
+          <span class="podium-medal" aria-hidden="true">{{ row.rank }}</span>
+          <span class="podium-name">{{ row.username }}</span>
+          <span class="podium-wins">{{ row.wins }} wins</span>
+        </li>
+        {% endfor %}
+      </ol>
+
+      <table class="leaderboard-table">
+        <caption>Top {{ rows | length }} players, ranked by wins and then win rate</caption>
+        <thead>
+          <tr>
+            <th scope="col">Rank</th>
+            <th scope="col">Player</th>
+            <th scope="col">Wins</th>
+            <th scope="col">Losses</th>
+            <th scope="col">Ties</th>
+            <th scope="col">Rounds</th>
+            <th scope="col">Win rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr{% if row.username == username %} class="is-me" aria-current="true"{% endif %}>
+            <td class="rank">{{ row.rank }}</td>
+            <th scope="row" class="player">{{ row.username }}</th>
+            <td class="wins">{{ row.wins }}</td>
+            <td>{{ row.losses }}</td>
+            <td>{{ row.ties }}</td>
+            <td>{{ row.rounds }}</td>
+            <td class="win-rate">
+              <span class="win-rate-bar" style="--rate: {{ row.win_rate }}%"></span>
+              {{ row.win_rate }}%
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="leaderboard-empty">No rounds played yet. Be the first on the board!</p>
+      {% endif %}
+    </main>
+  </body>
+</html>
