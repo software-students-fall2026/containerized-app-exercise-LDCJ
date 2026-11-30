@@ -1,4 +1,5 @@
-![Lint-free](https://github.com/nyu-software-engineering/containerized-app-exercise/actions/workflows/lint.yml/badge.svg)
+![Lint-free](https://github.com/software-students-fall2026/containerized-app-exercise-LDCJ/actions/workflows/lint.yml/badge.svg)
+![Web app CI](https://github.com/software-students-fall2026/containerized-app-exercise-LDCJ/actions/workflows/web-app.yml/badge.svg)
 
 # Containerized App Exercise
 
