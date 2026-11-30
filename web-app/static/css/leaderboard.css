@@ -240,3 +240,136 @@
 .leaderboard-table tr.is-me td:first-child {
   box-shadow: inset 4px 0 0 var(--lb-accent);
 }
+
+/* Hover feedback and a short entrance animation for the podium */
+
+.leaderboard-table tbody tr {
+  transition: background 150ms ease;
+}
+
+.leaderboard-table tbody tr:hover td,
+.leaderboard-table tbody tr:hover th {
+  background: #fbfaff;
+}
+
+.podium-place {
+  animation: podium-rise 450ms ease-out both;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.podium-place:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgb(32 34 58 / 12%);
+}
+
+.podium-2 {
+  animation-delay: 80ms;
+}
+
+.podium-3 {
+  animation-delay: 160ms;
+}
+
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respect people who turn off animations in their system settings */
+
+@media (prefers-reduced-motion: reduce) {
+  .podium-place,
+  .leaderboard-table tbody tr {
+    animation: none;
+    transition: none;
+  }
+
+  .podium-place:hover {
+    transform: none;
+  }
+}
+
+/* Tablets: smaller podium, hide the less important columns */
+
+@media (max-width: 760px) {
+  .podium {
+    gap: 8px;
+  }
+
+  .podium-1 {
+    min-height: 160px;
+  }
+
+  .podium-2 {
+    min-height: 135px;
+  }
+
+  .podium-3 {
+    min-height: 120px;
+  }
+
+  .podium-medal {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .win-rate {
+    min-width: 0;
+  }
+
+  .win-rate-bar {
+    display: none;
+  }
+}
+
+/* Phones: podium becomes a list (1st, 2nd, 3rd) and the table keeps the key columns */
+
+@media (max-width: 600px) {
+  .my-rank {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+  }
+
+  .podium {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .podium-place {
+    flex-direction: row;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px 16px;
+    border-top-width: 1px;
+    border-left: 6px solid var(--medal);
+    text-align: left;
+  }
+
+  .podium-1,
+  .podium-2,
+  .podium-3 {
+    order: 0;
+    min-height: 0;
+  }
+
+  .podium-wins {
+    margin-left: auto;
+  }
+
+  .leaderboard-table th:nth-child(4),
+  .leaderboard-table td:nth-child(4),
+  .leaderboard-table th:nth-child(5),
+  .leaderboard-table td:nth-child(5),
+  .leaderboard-table th:nth-child(6),
+  .leaderboard-table td:nth-child(6) {
+    display: none;
+  }
+}
