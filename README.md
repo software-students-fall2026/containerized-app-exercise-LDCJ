@@ -93,26 +93,3 @@ pipenv run pylint **/*.py
 ```
 
 The current GitHub Actions workflow runs Pylint and Black checks for both subsystems. Add the pytest and coverage commands here once both test suites are in place.
-
-Putting in a place holder for other stuff we need here!!
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
--
