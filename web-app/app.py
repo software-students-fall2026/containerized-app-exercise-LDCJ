@@ -6,9 +6,18 @@ from datetime import datetime, timezone
 
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import (
+    Flask,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
+from werkzeug.security import check_password_hash, generate_password_hash
 
 load_dotenv()
 
@@ -22,10 +31,65 @@ WINNING_PAIRS = {
 MAX_IMAGE_SIZE = 8 * 1024 * 1024
 
 
+def add_account_routes(app):
+    """Add the register, login and logout pages to the app."""
+
+    @app.route("/register", methods=["GET", "POST"])
+    def register():
+        """Show the sign-up form, and create a new user when it is submitted."""
+        if request.method == "GET":
+            return render_template("register.html")
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username or not password:
+            error = "Enter a username and a password."
+            return render_template("register.html", error=error), 400
+
+        if app.db.users.find_one({"username": username}) is not None:
+            error = "That username is already taken."
+            return render_template("register.html", error=error), 400
+
+        app.db.users.insert_one(
+            {
+                "username": username,
+                "password_hash": generate_password_hash(password),
+                "created_at": datetime.now(timezone.utc),
+            }
+        )
+        session["username"] = username
+        return redirect(url_for("home"))
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        """Show the login form, and log the user in when it is submitted."""
+        if request.method == "GET":
+            return render_template("login.html")
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = app.db.users.find_one({"username": username})
+        if user is None or not check_password_hash(user["password_hash"], password):
+            error = "Wrong username or password."
+            return render_template("login.html", error=error), 401
+
+        session["username"] = username
+        return redirect(url_for("home"))
+
+    @app.route("/logout")
+    def logout():
+        """Log the user out and go back to the login page."""
+        session.clear()
+        return redirect(url_for("login"))
+
+
 def create_app():
     """Create the Flask app and connect it to MongoDB and the gesture agent."""
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_IMAGE_SIZE
+    app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key")
 
     client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
     app.db = client[os.getenv("MONGO_DBNAME", "rps")]
@@ -35,15 +99,27 @@ def create_app():
         "http://machine-learning-client:8000/predict",
     )
 
+    add_account_routes(app)
+
     @app.route("/")
     def home():
         """Show the game page."""
+        if "username" not in session:
+            return redirect(url_for("login"))
+
         games_played = app.db.games.count_documents({})
-        return render_template("index.html", games_played=games_played)
+        return render_template(
+            "index.html",
+            games_played=games_played,
+            username=session["username"],
+        )
 
     @app.post("/api/plays")
     def play():
         """Send a photo to the agent and save the round result."""
+        if "username" not in session:
+            return jsonify(error="Log in to play."), 401
+
         image = request.files.get("image")
         content_type = image.mimetype if image is not None else ""
         image_bytes = image.read() if image is not None else b""
@@ -89,6 +165,7 @@ def create_app():
             outcome = "loss"
 
         game = {
+            "username": session["username"],
             "player_move": player_move,
             "opponent_move": opponent_move,
             "outcome": outcome,
@@ -116,12 +193,24 @@ def create_app():
 
     @app.route("/history")
     def history():
-        """Show past rounds and the win, loss and tie counts."""
-        games = list(app.db.games.find().sort("created_at", -1).limit(50))
+        """Show the logged-in user's past rounds and win, loss and tie counts."""
+        if "username" not in session:
+            return redirect(url_for("login"))
+
+        username = session["username"]
+        games = list(
+            app.db.games.find({"username": username}).sort("created_at", -1).limit(50)
+        )
         stats = {
-            "win": app.db.games.count_documents({"outcome": "win"}),
-            "loss": app.db.games.count_documents({"outcome": "loss"}),
-            "tie": app.db.games.count_documents({"outcome": "tie"}),
+            "win": app.db.games.count_documents(
+                {"username": username, "outcome": "win"}
+            ),
+            "loss": app.db.games.count_documents(
+                {"username": username, "outcome": "loss"}
+            ),
+            "tie": app.db.games.count_documents(
+                {"username": username, "outcome": "tie"}
+            ),
         }
         return render_template("history.html", games=games, stats=stats)
 
