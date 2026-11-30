@@ -15,4 +15,17 @@ def make_hand(index, middle, ring, pinky):
         hand[tip] = SimpleNamespace(x=0.5, y=0.4 if straight else 0.75)
     return hand
 
+def test_gesture_names():
+    """MediaPipe's gesture names turn into moves."""
+    assert move_from_gesture("Closed_Fist") == "rock"
+    assert move_from_gesture("Open_Palm") == "paper"
+    assert move_from_gesture("Victory") == "scissors"
+    assert move_from_gesture("Thumb_Up") is None
 
+
+def test_finger_backup_rule():
+    """Counting straight fingers also finds the move."""
+    assert move_from_landmarks(make_hand(0, 0, 0, 0)) == "rock"
+    assert move_from_landmarks(make_hand(1, 1, 1, 1)) == "paper"
+    assert move_from_landmarks(make_hand(1, 1, 0, 0)) == "scissors"
+    assert move_from_landmarks(make_hand(1, 0, 0, 0)) is None
