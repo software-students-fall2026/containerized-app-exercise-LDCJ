@@ -4,6 +4,8 @@ from flask import redirect, render_template, session, url_for
 
 TOP_PLAYERS = 20
 OUTCOMES = ("win", "loss", "tie")
+POINTS_PER_WIN = 3
+POINTS_PER_TIE = 1
 
 
 def count_outcome(outcome):
@@ -14,8 +16,9 @@ def count_outcome(outcome):
 def build_leaderboard(games):
     """Total each player's wins, losses and ties and rank every player.
 
-    Players are ranked by wins, then by win rate, then by fewer rounds
-    played, then by name so the order is always the same.
+    Like a sports league, a win is worth 3 points, a tie 1 and a loss 0.
+    Players are ranked by points, then by wins, then by fewer losses,
+    then by name so the order is always the same.
     """
     pipeline = [
         {"$match": {"username": {"$exists": True}, "outcome": {"$in": OUTCOMES}}},
@@ -36,10 +39,16 @@ def build_leaderboard(games):
                 "losses": 1,
                 "ties": 1,
                 "rounds": 1,
+                "points": {
+                    "$add": [
+                        {"$multiply": ["$wins", POINTS_PER_WIN]},
+                        {"$multiply": ["$ties", POINTS_PER_TIE]},
+                    ]
+                },
                 "win_rate": {"$multiply": [{"$divide": ["$wins", "$rounds"]}, 100]},
             }
         },
-        {"$sort": {"wins": -1, "win_rate": -1, "rounds": 1, "username": 1}},
+        {"$sort": {"points": -1, "wins": -1, "losses": 1, "username": 1}},
     ]
 
     rows = list(games.aggregate(pipeline))
