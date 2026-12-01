@@ -379,3 +379,57 @@ def test_history_shows_only_own_rounds(client, app):
     assert "Losses: 0" in page
     assert "2026-11-01" in page
     assert "2026-11-02" not in page
+
+
+def test_predictions_requires_login(client):
+    """Without logging in, the agent activity page redirects to the login page."""
+    response = client.get("/predictions")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_predictions_empty(client):
+    """With nothing saved by the agent, the page says so and shows zero totals."""
+    log_in(client)
+
+    response = client.get("/predictions")
+
+    assert response.status_code == 200
+    assert b"No predictions yet." in response.data
+    assert b"Rock: 0" in response.data
+
+
+def test_predictions_with_data(client, app):
+    """The page counts each move and lists the agent's newest prediction first."""
+    log_in(client)
+    app.db.predictions.insert_many(
+        [
+            {
+                "move": "rock",
+                "confidence": 0.91,
+                "gesture": "Closed_Fist",
+                "created_at": datetime(2026, 11, 1, 10, 0, tzinfo=timezone.utc),
+            },
+            {
+                "move": "no_hand",
+                "confidence": 0.0,
+                "gesture": None,
+                "created_at": datetime(2026, 11, 2, 10, 0, tzinfo=timezone.utc),
+            },
+            {
+                "move": "scissors",
+                "confidence": 0.8,
+                "gesture": "Victory",
+                "created_at": datetime(2026, 11, 3, 10, 0, tzinfo=timezone.utc),
+            },
+        ]
+    )
+
+    page = client.get("/predictions").data.decode()
+
+    assert "Rock: 1" in page
+    assert "Scissors: 1" in page
+    assert "No hand found: 1" in page
+    assert "Closed_Fist" in page
+    assert "91%" in page
+    assert page.index("2026-11-03") < page.index("2026-11-01")

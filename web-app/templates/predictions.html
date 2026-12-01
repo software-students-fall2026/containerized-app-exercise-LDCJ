@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agent activity - Rock Paper Scissors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <main>
+      <h1>Agent activity</h1>
+      <p><a href="{{ url_for('home') }}">Back to the game</a></p>
+      <p>Every photo the gesture agent has analysed, from all players.</p>
+
+      <h2>Totals</h2>
+      <ul>
+        <li>Rock: {{ totals.rock }}</li>
+        <li>Paper: {{ totals.paper }}</li>
+        <li>Scissors: {{ totals.scissors }}</li>
+        <li>Not recognised: {{ totals.unknown }}</li>
+        <li>No hand found: {{ totals.no_hand }}</li>
+      </ul>
+
+      <h2>Last predictions</h2>
+      <table>
+        <tr>
+          <th>Time (UTC)</th>
+          <th>Gesture seen</th>
+          <th>Move</th>
+          <th>Confidence</th>
+        </tr>
+        {% for prediction in predictions %}
+        <tr>
+          <td>{{ prediction.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td>{{ prediction.gesture or "-" }}</td>
+          <td>{{ prediction.move | replace("_", " ") }}</td>
+          <td>{{ (prediction.confidence * 100) | round | int }}%</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4">No predictions yet.</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </main>
+  </body>
+</html>
