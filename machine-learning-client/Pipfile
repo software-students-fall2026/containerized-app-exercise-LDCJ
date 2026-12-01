@@ -16,5 +16,5 @@ pytest-cov = "*"
 pylint = "*"
 black = "*"
 
-[requires]
+[requires] 
 python_version = "3.12"
