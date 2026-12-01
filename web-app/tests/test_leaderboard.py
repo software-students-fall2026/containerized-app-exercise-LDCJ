@@ -51,6 +51,7 @@ def test_build_leaderboard_totals(games):
             "losses": 1,
             "ties": 0,
             "rounds": 4,
+            "points": 9,
             "win_rate": 75,
             "rank": 1,
         }
@@ -67,8 +68,33 @@ def test_build_leaderboard_ranks_by_wins(games):
     assert [row["rank"] for row in build_leaderboard(games)] == [1, 2, 3]
 
 
-def test_build_leaderboard_breaks_ties_by_win_rate(games):
-    """With equal wins, the better win rate ranks higher."""
+def test_build_leaderboard_ties_earn_points(games):
+    """With no wins, the player with ties ranks above one with only losses."""
+    add_rounds(games, "newacc", losses=1)
+    add_rounds(games, "carinutzza", losses=1, ties=2)
+
+    assert ranked_names(games) == ["carinutzza", "newacc"]
+    assert [row["points"] for row in build_leaderboard(games)] == [2, 0]
+
+
+def test_build_leaderboard_ranks_by_points(games):
+    """A win is worth three ties, so one win beats two ties."""
+    add_rounds(games, "leo", ties=2)
+    add_rounds(games, "julian", wins=1, losses=3)
+
+    assert ranked_names(games) == ["julian", "leo"]
+
+
+def test_build_leaderboard_equal_points_more_wins_first(games):
+    """With equal points, the player with more wins ranks higher."""
+    add_rounds(games, "leo", ties=3)
+    add_rounds(games, "julian", wins=1)
+
+    assert ranked_names(games) == ["julian", "leo"]
+
+
+def test_build_leaderboard_breaks_ties_by_fewer_losses(games):
+    """With equal points and wins, fewer losses ranks higher."""
     add_rounds(games, "leo", wins=2, losses=2)
     add_rounds(games, "carina", wins=2)
 

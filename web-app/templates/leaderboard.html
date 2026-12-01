@@ -17,7 +17,8 @@
       </p>
 
       {% set stat_columns = [
-        ("wins", "Wins"), ("losses", "Losses"), ("ties", "Ties"), ("rounds", "Rounds")
+        ("points", "Points"), ("wins", "Wins"), ("losses", "Losses"),
+        ("ties", "Ties"), ("rounds", "Rounds")
       ] %}
 
       {% if my_row %}
@@ -27,7 +28,7 @@
           #{{ my_row.rank }} <span>of {{ total_players }}</span>
         </p>
         <p class="my-rank-stats">
-          {% for key, label in stat_columns[:3] %}
+          {% for key, label in stat_columns[:4] %}
           {{ my_row[key] }} {{ label | lower }} &middot;
           {% endfor %}
           {{ my_row.win_rate }}% win rate
@@ -43,13 +44,13 @@
         <li class="podium-place podium-{{ row.rank }}{% if row.username == username %} is-me{% endif %}">
           <span class="podium-medal" aria-hidden="true">{{ row.rank }}</span>
           <span class="podium-name">{{ row.username }}</span>
-          <span class="podium-wins">{{ row.wins }} wins</span>
+          <span class="podium-wins">{{ row.points }} pts &middot; {{ row.wins }} wins</span>
         </li>
         {% endfor %}
       </ol>
 
       <table class="leaderboard-table">
-        <caption>Top {{ rows | length }} players, ranked by wins and then win rate</caption>
+        <caption>Top {{ rows | length }} players, ranked by points (win = 3, tie = 1)</caption>
         <thead>
           <tr>
             <th scope="col">Rank</th>

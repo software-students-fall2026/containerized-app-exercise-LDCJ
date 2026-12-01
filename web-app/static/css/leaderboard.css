@@ -94,9 +94,13 @@
   font-weight: 700;
 }
 
-.leaderboard-table .wins {
+.leaderboard-table .points {
   color: var(--lb-accent);
   font-weight: 800;
+}
+
+.leaderboard-table .wins {
+  font-weight: 700;
 }
 
 /* Win rate shown as a small bar next to the number */
@@ -364,12 +368,13 @@
     margin-left: auto;
   }
 
-  .leaderboard-table th:nth-child(4),
-  .leaderboard-table td:nth-child(4),
+  /* keep Rank, Player, Points, Wins and Win rate; hide Losses, Ties, Rounds */
   .leaderboard-table th:nth-child(5),
   .leaderboard-table td:nth-child(5),
   .leaderboard-table th:nth-child(6),
-  .leaderboard-table td:nth-child(6) {
+  .leaderboard-table td:nth-child(6),
+  .leaderboard-table th:nth-child(7),
+  .leaderboard-table td:nth-child(7) {
     display: none;
   }
 }
