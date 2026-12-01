@@ -31,6 +31,7 @@ WINNING_PAIRS = {
     ("scissors", "paper"),
 }
 MAX_IMAGE_SIZE = 8 * 1024 * 1024
+PREDICTION_MOVES = ("rock", "paper", "scissors", "unknown", "no_hand")
 
 
 def add_account_routes(app):
@@ -87,6 +88,22 @@ def add_account_routes(app):
         return redirect(url_for("login"))
 
 
+def add_prediction_routes(app):
+    """Add the page that shows what the gesture agent saved to the database."""
+
+    @app.route("/predictions")
+    def predictions():
+        """Show the agent's latest predictions and how often it saw each move."""
+        if "username" not in session:
+            return redirect(url_for("login"))
+
+        latest = list(app.db.predictions.find().sort("created_at", -1).limit(20))
+        totals = {}
+        for move in PREDICTION_MOVES:
+            totals[move] = app.db.predictions.count_documents({"move": move})
+        return render_template("predictions.html", predictions=latest, totals=totals)
+
+
 def create_app():
     """Create the Flask app and connect it to MongoDB and the gesture agent."""
     app = Flask(__name__)
@@ -103,6 +120,7 @@ def create_app():
 
     add_account_routes(app)
     register_leaderboard(app)
+    add_prediction_routes(app)
 
     @app.route("/")
     def home():
