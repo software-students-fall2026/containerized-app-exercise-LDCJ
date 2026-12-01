@@ -15,6 +15,7 @@ def make_hand(index, middle, ring, pinky):
         hand[tip] = SimpleNamespace(x=0.5, y=0.4 if straight else 0.75)
     return hand
 
+
 def test_gesture_names():
     """MediaPipe's gesture names turn into moves."""
     assert move_from_gesture("Closed_Fist") == "rock"
