@@ -146,6 +146,7 @@ Docker Compose does not give MongoDB a volume, so `docker compose down` deletes 
 | `GET /history` | Your totals and last 50 rounds. Requires login. |
 | `GET /leaderboard` | All players ranked by points (win 3, tie 1, loss 0). Requires login. |
 | `GET /predictions` | The ML client's latest predictions and totals per move. Requires login. |
+
 **ML client** (reachable only from the other containers, at `http://machine-learning-client:8000`)
 
 | Route | Purpose |
