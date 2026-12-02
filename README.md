@@ -194,6 +194,14 @@ pipenv sync --dev
 pipenv run pytest --cov=app --cov-report=term-missing
 ```
 
+ML client tests replace the MediaPipe recognizer and MongoDB with fakes, so nothing else has to be running either. The coverage settings are in `machine-learning-client/pyproject.toml`, so plain `pytest` reports coverage and fails below 80%:
+
+```bash
+cd machine-learning-client
+pipenv sync --dev
+pipenv run pytest
+```
+
 ### Formatting and linting
 
 Run in `web-app/` or `machine-learning-client/` before every push:
@@ -207,3 +215,4 @@ pipenv run pylint **/*.py
 
 - `lint.yml` runs black and pylint on both subsystems for every push and pull request.
 - `web-app.yml` installs the web app, runs its tests with a minimum of 80% coverage and builds its Docker image, on every pull request and every merge to `main`.
+- `ml-client.yml` installs the ML client, runs its tests with a minimum of 80% coverage and builds its Docker image, on every pull request and every merge to `main`.
